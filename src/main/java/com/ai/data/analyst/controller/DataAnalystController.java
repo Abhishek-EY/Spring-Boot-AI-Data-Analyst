@@ -43,10 +43,10 @@ public class DataAnalystController {
     }
 
     @PostMapping("/analyse")
-    public ResponseEntity<String> analyseData (@RequestBody Map<String, String> request) throws JsonProcessingException {
+    public ResponseEntity<Map<String,Object>> analyseData (@RequestBody Map<String, String> request) throws JsonProcessingException {
         String prompt = request.get("prompt");
         log.info("Received prompt: {}", prompt);
-        String response = dataAnalystService.generateAnalysis(prompt);
+        Map<String,Object> response = dataAnalystService.generateAnalysis(prompt);
         log.info("Generated response: {}", response);
         return ResponseEntity.ok(response);
     }

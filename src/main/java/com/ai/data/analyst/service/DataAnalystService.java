@@ -15,7 +15,6 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationOperation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
-import org.springframework.data.mongodb.core.aggregation.ArrayOperators;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,7 +22,9 @@ import java.io.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Slf4j
@@ -134,9 +135,9 @@ public class DataAnalystService {
      * @param prompt the prompt for analysis
      * @return the generated analysis as a String
      */
-    public String generateAnalysis(String prompt) throws JsonProcessingException {
+    public Map<String, Object> generateAnalysis(String prompt) throws JsonProcessingException {
         String formattedPrompt = String.format(PromptConstants.ANALYSIS_PROMPT.getPrompt(), prompt);
-        log.debug("Generated prompt for analysis: {}", formattedPrompt);
+        log.debug("prompt for analysis: {}", formattedPrompt);
 
         String jsonPipeline = geminiHandler.generateContent(formattedPrompt);
         log.debug("Gemini Response: {}", jsonPipeline);
@@ -148,7 +149,11 @@ public class DataAnalystService {
         List<Document> result = executeAggregation(prompt, sanitizedJsonPipeline, retryCount);
 
         log.info("processing a result for natural language analysis: {}", result);
-        return generateAnalysisPrompt(prompt, result);
+
+        Map<String, Object> analysisResult = new HashMap<>();
+        analysisResult.put("insight", generateAnalysisPrompt(prompt, result));
+        analysisResult.put("chartData", result);
+        return analysisResult;
     }
 
     /**
